@@ -1,0 +1,119 @@
+[
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-Excel与数据分析-方雄武",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "Excel与数据分析",
+      "name": "方雄武"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-Excel与数据分析-田东",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "Excel与数据分析",
+      "name": "田东"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-Excel与数据分析-刘雪",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "Excel与数据分析",
+      "name": "刘雪"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-Excel与数据分析-田东",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "Excel与数据分析",
+      "name": "田东"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-数据库原理及应用基础-李辉,朱玲",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "数据库原理及应用基础",
+      "name": "李辉,朱玲"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-大学计算机基础-方雄武",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "大学计算机基础",
+      "name": "方雄武"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-大学计算机基础-方雄武",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "大学计算机基础",
+      "name": "方雄武"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-大学计算机基础-方雄武",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "大学计算机基础",
+      "name": "方雄武"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-Javascript程序设计-陈雷",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "Javascript程序设计",
+      "name": "陈雷"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-网页制作-李鑫星",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "网页制作",
+      "name": "李鑫星"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "信息与电气工程学院-网页制作-陈雷",
+    "fields": {
+      "college": "信息与电气工程学院",
+      "course": "网页制作",
+      "name": "陈雷"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "图书馆-社会科学中的数据分析与可视化-刘子瑜,林佳男",
+    "fields": {
+      "college": "图书馆",
+      "course": "社会科学中的数据分析与可视化",
+      "name": "刘子瑜,林佳男"
+    }
+  },
+  {
+    "model": "api.teacher",
+    "pk": "本科生院-问卷统计分析与SPSS应用-杨娟",
+    "fields": {
+      "college": "本科生院",
+      "course": "问卷统计分析与SPSS应用",
+      "name": "杨娟"
+    }
+  }
+]

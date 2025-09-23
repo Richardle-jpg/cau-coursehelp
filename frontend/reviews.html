@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程评价系统 - 中国农业大学</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --cau-green: #009688;
+            --cau-light-green: #e6f7e6;
+            --cau-light: #f8f9fa;
+            --cau-dark: #212529;
+            --cau-blue: #1e88e5;
+        }
+
+        body {
+            font-family: '微软雅黑', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            padding-bottom: 2rem;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--cau-green), #00796b);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box .form-control {
+            padding-left: 40px;
+            border-radius: 25px;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #6c757d;
+            z-index: 5;
+        }
+
+        .btn-primary {
+            background-color: var(--cau-green);
+            border-color: var(--cau-green);
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary:hover {
+            background-color: #00796b;
+            border-color: #00796b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        /* 图二布局样式 */
+        .college-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .college-header {
+            background-color: var(--cau-green);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .course-table {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            padding: 15px;
+        }
+        
+        .course-card {
+            background: var(--cau-light);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .course-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--cau-dark);
+        }
+        
+        .teacher-list {
+            margin-top: 10px;
+        }
+        
+        .teacher-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .comment-form-simple {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .right-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            width: 500px;
+            background: white;
+            box-shadow: -2px 0 15px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .right-panel.active {
+            transform: translateX(0);
+        }
+
+        .panel-header {
+            padding: 15px 20px;
+            background-color: var(--cau-green);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-content {
+            padding: 20px;
+        }
+
+        .close-panel {
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .comment-section {
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+
+        .comment-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+
+        .semester-tag {
+            display: inline-block;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-right: 8px;
+        }
+
+        .back-button {
+            cursor: pointer;
+            color: var(--cau-green);
+            font-weight: 500;
+            margin-bottom: 15px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .back-button:hover {
+            text-decoration: underline;
+        }
+
+        .rating-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+
+        .rating-fill {
+            height: 100%;
+            background-color: var(--cau-green);
+            border-radius: 4px;
+        }
+
+        .container {
+            max-width: 900px;
+        }
+
+        @media (max-width: 768px) {
+            .right-panel {
+                width: 100%;
+            }
+            .course-table {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- 欢迎横幅 -->
+        <div class="welcome-banner">
+            <h5>欢迎回来！课程列表已更新至24年秋季，暑期愉快！</h5>
+        </div>
+
+        <!-- 搜索框 -->
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" class="form-control" placeholder="搜索课程名称" id="searchInput">
+        </div>
+
+        <!-- 功能按钮 -->
+        <div class="text-center mb-4">
+            <button class="btn btn-primary me-3" id="browseCoursesBtn">
+                <i class="fas fa-list me-2"></i>浏览课程
+            </button>
+        </div>
+
+        <!-- 课程列表区域（初始隐藏） -->
+        <div id="courseContainer" style="display: none;">
+            <!-- 动态生成学院卡片 -->
+        </div>
+
+        <!-- 右侧详情面板 -->
+        <div class="right-panel" id="rightPanel">
+            <div class="panel-header">
+                <h5 class="mb-0">课程详情</h5>
+                <span class="close-panel" onclick="closeRightPanel()">&times;</span>
+            </div>
+            <div class="panel-content">
+                <!-- 内容将由JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 前后端交互脚本 -->
+    <script>
+        /* ========== 1. 全局变量 ========== */
+        let teachers = [];          // 所有老师数据
+        let searchTimeout;          // 搜索防抖
+
+        /* ========== 2. 初始加载数据 ========== */
+        fetch('http://127.0.0.1:8000/api/teachers/')
+            .then(r => r.json())
+            .then(json => {
+                teachers = json.results || json;
+                initPage(teachers);
+            });
+
+        /* ========== 3. 渲染学院卡片（保持原布局） ========== */
+        function initPage(data) {
+            const container = document.getElementById('courseContainer');
+            container.innerHTML = '';
+            // 按学院分组
+            const collegeMap = {};
+            data.forEach(t => {
+                if (!collegeMap[t.college]) collegeMap[t.college] = [];
+                collegeMap[t.college].push(t);
+            });
+
+            for (const [college, list] of Object.entries(collegeMap)) {
+                const card = document.createElement('div');
+                card.className = 'college-card';
+                card.innerHTML = `
+                    <div class="college-header">
+                        <span>${college}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="course-table"></div>
+                `;
+                const table = card.querySelector('.course-table');
+                const header = card.querySelector('.college-header');
+
+                // 折叠功能
+                header.addEventListener('click', () => {
+                    const isCollapsed = table.style.display === 'none';
+                    table.style.display = isCollapsed ? 'grid' : 'none';
+                    header.querySelector('i').className = isCollapsed ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+                });
+                table.style.display = 'none';
+
+                // 按课程分组
+                const courseMap = {};
+                list.forEach(t => {
+                    if (!courseMap[t.course]) courseMap[t.course] = [];
+                    courseMap[t.course].push(t);
+                });
+
+                for (const [course, teachers] of Object.entries(courseMap)) {
+                    const courseCard = document.createElement('div');
+                    courseCard.className = 'course-card';
+                    courseCard.innerHTML = `
+                        <div class="course-title">${course}</div>
+                        <div class="evaluation-count">${teachers[0].comments.length}条测评</div>
+                        <div class="teacher-list">
+                            ${teachers.map(t => `
+                                <div class="teacher-item">
+                                    <span>${t.name}</span>
+                                    <button class="btn btn-sm btn-outline-primary"
+                                        onclick="showComments('${t.college}', '${t.course}', '${t.name}')">
+                                        查看评论
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    table.appendChild(courseCard);
+                }
+                container.appendChild(card);
+            }
+            container.style.display = 'block';
+        }
+
+        /* ========== 4. 右侧滑出面板（保持原动画） ========== */
+        function showComments(college, course, teacher) {
+            const teacherId = `${college}-${course}-${teacher}`;
+            const t = teachers.find(x => x.id === teacherId);
+            renderRightPanel(t);
+        }
+
+        function renderRightPanel(teacher) {
+            const panel = document.getElementById('rightPanel');
+            const content = panel.querySelector('.panel-content');
+            content.innerHTML = `
+                <div class="back-button" onclick="closeRightPanel()">
+                    <i class="fas fa-arrow-left me-2"></i>返回
+                </div>
+                <h4>${teacher.name}老师的评论</h4>
+                <div class="comment-section mt-4">
+                    ${teacher.comments.length ? teacher.comments.map(c => `
+                        <div class="comment-item">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="semester-tag">${c.semester}</span>
+                                <small class="text-muted">${c.date}</small>
+                            </div>
+                            <p>${c.content}</p>
+                            <div class="rating-bar mt-2">
+                                <div class="rating-fill" style="width: ${c.rating * 20}%"></div>
+                            </div>
+                        </div>
+                    `).join('') : '<p class="text-muted">暂无评论</p>'}
+                    <div class="comment-form-simple">
+                        <h5>添加评论</h5>
+                        <form id="commentForm" data-teacher="${teacher.id}">
+                            <div class="mb-3">
+                                <textarea class="form-control" name="content" rows="3" required placeholder="分享您的课程体验..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">提交评论</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            // 绑定提交事件
+            document.getElementById('commentForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const tid = this.dataset.teacher;
+                const val = this.content.value.trim();
+                if (!val) return;
+                postComment(tid, val);
+            });
+            panel.classList.add('active');
+        }
+
+        function closeRightPanel() {
+            document.getElementById('rightPanel').classList.remove('active');
+        }
+
+        /* ========== 5. 提交评论 → 后端 ========== */
+        function postComment(teacherId, content, rating = 5) {
+            fetch('http://127.0.0.1:8000/api/comments/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    teacher: teacherId,
+                    content: content,
+                    rating: rating,
+                    semester: '2025-秋'
+                })
+            })
+                .then(res => res.json())
+                .then(() => {
+                    alert('提交成功！');
+                    location.reload();   // 简单刷新
+                });
+        }
+
+        /* ========== 6. 搜索功能（保持原防抖） ========== */
+        document.getElementById('searchInput').addEventListener('input', function () {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const kw = this.value.trim().toLowerCase();
+                const filtered = teachers.filter(t =>
+                    t.college.toLowerCase().includes(kw) ||
+                    t.course.toLowerCase().includes(kw) ||
+                    t.name.toLowerCase().includes(kw)
+                );
+                initPage(filtered);
+            }, 300);
+        });
+
+        /* ========== 7. 浏览课程按钮（保持原交互） ========== */
+        document.getElementById('browseCoursesBtn').addEventListener('click', function () {
+            const container = document.getElementById('courseContainer');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+            if (container.style.display === 'block' && !container.innerHTML) {
+                initPage(teachers);
+            }
+        });
+    </script>
+</body>
+</html>
