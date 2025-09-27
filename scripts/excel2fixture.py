@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 # 1. 定位文件
-xlsx_file = Path(__file__).parent.parent / "计算机.xlsx"
+xlsx_file = Path(__file__).parent.parent / "课程列表.xlsx"
 json_file = Path(__file__).parent.parent / "fixtures" / "teachers.json"
 
 # 2. 读 Excel 并净化列名

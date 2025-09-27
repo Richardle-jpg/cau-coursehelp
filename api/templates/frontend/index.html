@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程评价系统 - 中国农业大学</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ⭐ 为了 csrftoken cookie 能被 js 拿到 -->
+    <meta name="csrf-token" content="{% csrf_token %}">
+    <style>
+        :root {
+            --cau-green: #009688;
+            --cau-light-green: #e6f7e6;
+            --cau-light: #f8f9fa;
+            --cau-dark: #212529;
+            --cau-blue: #1e88e5;
+        }
+        body {
+            font-family: '微软雅黑', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            padding-bottom: 2rem;
+        }
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--cau-green), #00796b);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .search-box .form-control {
+            padding-left: 40px;
+            border-radius: 25px;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #6c757d;
+            z-index: 5;
+        }
+        .btn-primary {
+            background-color: var(--cau-green);
+            border-color: var(--cau-green);
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .btn-primary:hover {
+            background-color: #00796b;
+            border-color: #00796b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .college-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .college-header {
+            background-color: var(--cau-green);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .course-table {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            padding: 15px;
+        }
+        .course-card {
+            background: var(--cau-light);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .course-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--cau-dark);
+        }
+        .teacher-list {
+            margin-top: 10px;
+        }
+        .teacher-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .comment-form-simple {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        .right-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            width: 500px;
+            background: white;
+            box-shadow: -2px 0 15px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .right-panel.active {
+            transform: translateX(0);
+        }
+        .panel-header {
+            padding: 15px 20px;
+            background-color: var(--cau-green);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel-content {
+            padding: 20px;
+        }
+        .close-panel {
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        .comment-section {
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+        .comment-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+        .semester-tag {
+            display: inline-block;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-right: 8px;
+        }
+        .back-button {
+            cursor: pointer;
+            color: var(--cau-green);
+            font-weight: 500;
+            margin-bottom: 15px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .back-button:hover {
+            text-decoration: underline;
+        }
+        .rating-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+        .rating-fill {
+            height: 100%;
+            background-color: var(--cau-green);
+            border-radius: 4px;
+        }
+        .container {
+            max-width: 900px;
+        }
+        @media (max-width: 768px) {
+            .right-panel {
+                width: 100%;
+            }
+            .course-table {
+                grid-template-columns: 1fr;
+            }
+        }
+        #historyPanel {
+            z-index: 1001;
+        }
+        /* ⭐ 表单错误提示 */
+        .invalid-feedback {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- ⭐ 加载提示 -->
+    <div id="loading" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:rgba(0,0,0,.6);color:#fff;padding:10px 20px;border-radius:4px;">正在加载…</div>
+
+    <div class="container py-4">
+        <div class="welcome-banner">
+            <h5>欢迎回来！上学快乐！</h5>
+        </div>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" class="form-control" placeholder="搜索学院、课程、教师名称" id="searchInput">
+        </div>
+        <div class="text-center mb-4">
+            <button class="btn btn-primary me-3" id="browseCoursesBtn">
+                <i class="fas fa-list me-2"></i>浏览课程
+            </button>
+            <button class="btn btn-outline-secondary ms-2" id="myHistoryBtn">
+                <i class="fas fa-history me-2"></i>历史评论记录
+            </button>
+        </div>
+        <div id="courseContainer" style="display: none;"></div>
+    </div>
+
+    <!-- ⭐ 登录/注册模态框 -->
+
+    <!-- ⭐ 详情/历史面板 -->
+    <div class="right-panel" id="rightPanel">
+        <div class="panel-header">
+            <h5 class="mb-0">课程详情</h5>
+            <span class="close-panel" onclick="closeRightPanel()">&times;</span>
+        </div>
+        <div class="panel-content"></div>
+    </div>
+    <div class="right-panel" id="historyPanel">
+        <div class="panel-header">
+            <h5 class="mb-0">我的历史评论</h5>
+            <span class="close-panel" onclick="closeHistoryPanel()">&times;</span>
+        </div>
+        <div class="panel-content" id="historyContent"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        /* ========== 工具 ========== */ 
+	 function showLoading(isLoading) {
+    document.getElementById('loading').style.display = isLoading ? 'block' : 'none';
+}  
+	/** 转义 HTML 特殊字符，防止 XSS 与模板拼接错误 */
+function escapeHtml(str) {
+    if (!str) return '';
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+        /* ========== 拿 CSRF（无模板方案） ========== */
+let csrftoken = document.querySelector('meta[name="csrf-token"]').content;
+console.log("CSRF Token:", csrftoken);  // 确认 token 是否正确获取	
+/* ========== 游客模式 ========== */
+if (!localStorage.getItem('guest_id')) {
+    localStorage.setItem('guest_id', 'guest_' + Math.random().toString(36).substr(2, 8));
+}
+const guestId = localStorage.getItem('guest_id');
+
+// 第一次加载就去拿 token
+fetch('/api/guest/')
+  .then(r => r.json())
+  .then(data => {
+      csrftoken = data.csrftoken;   // ← let 允许赋值
+  })
+  .catch(() => {
+      csrftoken = '';               // ← let 允许赋值
+  });
+
+        
+        /* ========== 原业务代码（精简） ========== */
+        let teachers = [];
+        fetch('/api/teachers/').then(r => r.json()).then(json => {
+            teachers = json.results || json;
+            initPage(teachers);
+        });
+
+        function initPage(data) {
+            const container = document.getElementById('courseContainer');
+            container.innerHTML = '';
+            const collegeMap = {};
+            data.forEach(t => {
+                if (!collegeMap[t.college]) collegeMap[t.college] = [];
+                collegeMap[t.college].push(t);
+            });
+            for (const [college, list] of Object.entries(collegeMap)) {
+                const card = document.createElement('div');
+                card.className = 'college-card';
+                card.innerHTML = `
+                    <div class="college-header">
+                        <span>${college}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="course-table"></div>
+                `;
+                const table = card.querySelector('.course-table');
+                const header = card.querySelector('.college-header');
+                header.addEventListener('click', () => {
+                    const isCollapsed = table.style.display === 'none';
+                    table.style.display = isCollapsed ? 'grid' : 'none';
+                    header.querySelector('i').className = isCollapsed ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+                });
+                table.style.display = 'none';
+                const courseMap = {};
+                list.forEach(t => {
+                    if (!courseMap[t.course]) courseMap[t.course] = [];
+                    courseMap[t.course].push(t);
+                });
+                for (const [course, teachers] of Object.entries(courseMap)) {
+                    const courseCard = document.createElement('div');
+                    courseCard.className = 'course-card';
+                    courseCard.innerHTML = `
+                        <div class="course-title">${course}</div>
+                        <div class="evaluation-count">${teachers[0].comments.length}条测评</div>
+                        <div class="teacher-list">
+                            ${teachers.map(t => `
+                                <div class="teacher-item">
+                                    <span>${t.name}</span>
+                                    <button class="btn btn-sm btn-outline-primary"
+                                        onclick="showComments('${t.college}', '${t.course}', '${t.name}')">
+                                        查看评论
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    table.appendChild(courseCard);
+                }
+                container.appendChild(card);
+            }
+            container.style.display = 'block';
+        }
+
+        function showComments(college, course, teacher) {
+            const teacherId = `${college}-${course}-${teacher}`;
+            const t = teachers.find(x => x.id === teacherId);
+            renderRightPanel(t);
+        }
+
+        function renderRightPanel(teacher) {
+            const panel = document.getElementById('rightPanel');
+            const content = panel.querySelector('.panel-content');
+            content.innerHTML = `
+                <div class="back-button" onclick="closeRightPanel()">
+                    <i class="fas fa-arrow-left me-2"></i>返回
+                </div>
+                <h4>${teacher.name}老师的评论（平均 <span id="avgScore">${computeAvg(teacher.comments)}</span> 分）</h4>
+                <div class="comment-section mt-4">
+                    ${teacher.comments.length ? teacher.comments.map(c => `
+                        <div class="comment-item">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="semester-tag">${c.semester}</span>
+                                <small class="text-muted">${c.date}</small>
+                            </div>
+                            <p>${c.content}</p>
+                            <div class="d-flex align-items-center mt-2">
+                                <div class="rating-bar" style="flex: 1;">
+                                    <div class="rating-fill" style="width: ${c.rating * 20}%"></div>
+                                </div>
+                                <span class="ms-2 text-primary fw-bold">${c.rating} 分</span>
+                            </div>
+                        </div>
+                    `).join('') : '<p class="text-muted">暂无评论</p>'}
+                    <div class="comment-form-simple">
+                        <h5>添加评论</h5>
+                        <form id="commentForm" data-teacher="${teacher.id}">
+                            <div class="mb-2">
+                                <label class="form-label mb-0">请为老师打分（0-5 分）：</label>
+                                <input type="range" class="form-range" id="ratingInput" min="0" max="5" step="1" value="5">
+                                <span id="ratingVal" class="ms-2 text-primary fw-bold">5</span> 分
+                            </div>
+                            <div class="mb-3">
+                                <textarea class="form-control" name="content" rows="3" required placeholder="分享您的课程体验..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">提交评论</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            const ratingInput = document.getElementById('ratingInput');
+            const ratingVal = document.getElementById('ratingVal');
+            ratingInput.addEventListener('input', () => ratingVal.textContent = ratingInput.value);
+            document.getElementById('commentForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const tid = this.dataset.teacher;
+                const val = this.content.value.trim();
+                if (!val) return;
+                const score = ratingInput.value;
+                postComment(tid, val, score);
+            });
+            panel.classList.add('active');
+        }
+
+        function closeRightPanel() {
+            document.getElementById('rightPanel').classList.remove('active');
+        }
+
+        function postComment(teacherId, content, rating = 5) {
+    // 获取 CSRF token，直接从 meta 获取
+    const csrftoken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const guestId = localStorage.getItem('guest_id');
+
+    fetch('/api/comments/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken // 传递有效的 CSRF token
+        },
+        body: JSON.stringify({
+            teacher: teacherId,
+            content: content,
+            rating: rating,
+            semester: '2025-秋',
+            author_id: guestId
+        })
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error('Network response was not ok: ' + res.statusText);
+        }
+        return res.json();
+    })
+    .then(data => {
+        if (data) {
+            alert('提交成功！');
+            location.reload();
+        } else {
+            alert('提交失败: ' + (data.detail || '未知错误'));
+        }
+    })
+    .catch(error => {
+        console.error('Fetch error:', error);
+        alert('网络错误：' + error.message);
+    });
+}
+
+
+        /* ========== 历史评论 ========== */
+        const historyPanel = document.getElementById('historyPanel');
+        const historyContent = document.getElementById('historyContent');
+
+        document.getElementById('myHistoryBtn').addEventListener('click', () => {
+            fetchMyComments();
+        });
+
+        function closeHistoryPanel() {
+            historyPanel.classList.remove('active');
+        }
+
+        async function fetchMyComments() {
+            console.log('当前 guestId:', guestId);   
+	    showLoading(true);
+            const res = await fetch(`/api/comments/mine/?author_id=${guestId}`);
+            if (res.status === 401 || res.status === 403) {
+                showLoading(false);
+                bootstrap.Modal.getInstance('#authModal') || new bootstrap.Modal('#authModal').show();
+                return;
+            }
+            const list = await res.json();
+            renderHistory(list);
+            showLoading(false);
+            historyPanel.classList.add('active');
+        }
+
+        function renderHistory(list) {
+            if (!list.length) {
+                historyContent.innerHTML = '<p class="text-muted text-center mt-4">暂无评论记录</p>';
+                return;
+            }
+            historyContent.innerHTML = list.map(c => `
+                <div class="comment-item">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">${escapeHtml(c.teacher.college)} | ${escapeHtml(c.teacher.course)} | ${escapeHtml(c.teacher.name)}</span>
+                        <span class="text-primary">${c.rating} 分</span>
+                    </div>
+                    <div class="text-muted small">${c.semester} · ${c.date}</div>
+                    <p class="mb-2">${escapeHtml(c.content)}</p>
+                    <button class="btn btn-sm btn-danger" onclick="deleteComment('${c.id}')">
+                        <i class="fas fa-trash me-1"></i>删除
+                    </button>
+                    <hr class="my-2">
+                </div>
+            `).join('');
+        }
+
+        async function deleteComment(id) {
+            if (!confirm('确定删除这条评论？')) return;
+            showLoading(true);
+            const res = await fetch(`/api/comments/${id}/?author_id=${guestId}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRFToken': csrftoken }
+            });
+            showLoading(false);
+            if (res.status === 403) {
+                alert('只能删除自己的评论');
+                return;
+            }
+            if (!res.ok) {
+                alert('删除失败');
+                return;
+            }
+            await fetchMyComments();
+        }
+
+
+        /* ========== 搜索 & 浏览 ========== */
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function () {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const kw = this.value.trim().toLowerCase();
+                const filtered = teachers.filter(t =>
+                    t.college.toLowerCase().includes(kw) ||
+                    t.course.toLowerCase().includes(kw) ||
+                    t.name.toLowerCase().includes(kw)
+                );
+                initPage(filtered);
+            }, 300);
+        });
+
+        document.getElementById('browseCoursesBtn').addEventListener('click', function () {
+            const container = document.getElementById('courseContainer');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+            if (container.style.display === 'block' && !container.innerHTML) {
+                initPage(teachers);
+            }
+        });
+
+        function computeAvg(comments) {
+            if (!comments || comments.length === 0) return '0.0';
+            const sum = comments.reduce((s, c) => s + (c.rating || 0), 0);
+            return (sum / comments.length).toFixed(1);
+        }
+    </script>
+</body>
+</html>
